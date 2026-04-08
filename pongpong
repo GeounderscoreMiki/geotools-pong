@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <title>GeoTools Pong</title>
+  <style>
+    body {
+      margin: 0;
+      background: #081408;
+      color: #d8ffd8;
+      font-family: Trebuchet MS, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    h1 {
+      color: #8cff66;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    p {
+      margin-top: 8px;
+      color: #cfeeca;
+    }
+
+    canvas {
+      border: 3px solid #5ac85a;
+      border-radius: 12px;
+      background: #0b180b;
+      box-shadow: 0 0 20px #000;
+    }
+  </style>
+</head>
+<body>
+  <h1>🕹️ GeoTools Pong</h1>
+  <canvas id="game" width="700" height="400"></canvas>
+  <p>Styr venstre bat med ↑ og ↓</p>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const paddleWidth = 12;
+    const paddleHeight = 80;
+    const ballSize = 12;
+
+    let leftY = 160;
+    let rightY = 160;
+    let ballX = 350;
+    let ballY = 200;
+    let ballSpeedX = 4;
+    let ballSpeedY = 3;
+
+    let upPressed = false;
+    let downPressed = false;
+
+    let leftScore = 0;
+    let rightScore = 0;
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") upPressed = true;
+      if (e.key === "ArrowDown") downPressed = true;
+    });
+
+    document.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowUp") upPressed = false;
+      if (e.key === "ArrowDown") downPressed = false;
+    });
+
+    function resetBall() {
+      ballX = canvas.width / 2;
+      ballY = canvas.height / 2;
+      ballSpeedX = -ballSpeedX;
+      ballSpeedY = (Math.random() * 4) - 2;
+    }
+
+    function update() {
+      if (upPressed) leftY -= 6;
+      if (downPressed) leftY += 6;
+
+      leftY = Math.max(0, Math.min(canvas.height - paddleHeight, leftY));
+
+      if (rightY + paddleHeight / 2 < ballY) rightY += 4;
+      if (rightY + paddleHeight / 2 > ballY) rightY -= 4;
+      rightY = Math.max(0, Math.min(canvas.height - paddleHeight, rightY));
+
+      ballX += ballSpeedX;
+      ballY += ballSpeedY;
+
+      if (ballY <= 0 || ballY + ballSize >= canvas.height) {
+        ballSpeedY *= -1;
+      }
+
+      if (
+        ballX <= 20 + paddleWidth &&
+        ballY + ballSize >= leftY &&
+        ballY <= leftY + paddleHeight
+      ) {
+        ballSpeedX *= -1;
+      }
+
+      if (
+        ballX + ballSize >= canvas.width - 20 - paddleWidth &&
+        ballY + ballSize >= rightY &&
+        ballY <= rightY + paddleHeight
+      ) {
+        ballSpeedX *= -1;
+      }
+
+      if (ballX < 0) {
+        rightScore++;
+        resetBall();
+      }
+
+      if (ballX > canvas.width) {
+        leftScore++;
+        resetBall();
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#8cff66";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(canvas.width / 2, 0);
+      ctx.lineTo(canvas.width / 2, canvas.height);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#8cff66";
+      ctx.fillRect(20, leftY, paddleWidth, paddleHeight);
+      ctx.fillRect(canvas.width - 20 - paddleWidth, rightY, paddleWidth, paddleHeight);
+
+      ctx.fillStyle = "#dfffd8";
+      ctx.beginPath();
+      ctx.arc(ballX, ballY, ballSize, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#9cff77";
+      ctx.font = "bold 32px Trebuchet MS";
+      ctx.fillText(leftScore, canvas.width / 2 - 60, 40);
+      ctx.fillText(rightScore, canvas.width / 2 + 40, 40);
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
